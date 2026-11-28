@@ -1,7 +1,7 @@
 [project]
 name = "strategi-algoritma-genshin"
 version = "0.1.0"
-description = "Add your description here"
+description = "Perbandingan Brute Force, Greedy, Runut-balik, dan Branch & Bound untuk penyusunan tim karakter optimal pada Genshin Impact"
 readme = "README.md"
 authors = [
     { name = "Okto Ramadhan", email = "oktorochan10@gmail.com" }
@@ -9,9 +9,5 @@ authors = [
 requires-python = ">=3.14"
 dependencies = []
 
-[project.scripts]
-strategi-algoritma-genshin = "strategi_algoritma_genshin:main"
-
-[build-system]
-requires = ["uv_build>=0.13.10,<0.14.0"]
-build-backend = "uv_build"
+[tool.uv]
+package = false
