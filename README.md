@@ -2,6 +2,8 @@
 
 Judul artikel ilmiah dari proyek ini. Repositori ini berisi kode percobaan dan demo web-nya.
 
+Repositori: https://github.com/oktoramadhan/strategi-algoritma-genshin
+
 ## Masalahnya
 
 Dalam Genshin Impact, pemain memilih 4 karakter untuk satu tim dari 123 karakter yang ada. Ada 9.078.630 kombinasi, dan tim hanya boleh berisi paling banyak 2 karakter bintang 5. Tiap karakter punya nilai (IKT, dari statistik ATK, HP, dan DEF level 90), dan tim mendapat bonus jika dua anggotanya atau lebih satu elemen (resonansi).
