@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menyusun tim Genshin Impact dengan empat strategi algoritma</title>
+<style>
+:root{
+  --paper:#edeff7; --ink:#191c3a; --mute:#575c7a; --line:rgba(25,28,58,.16);
+  --night:#171a38; --night2:#20244a; --star:#e9ebf8; --starmute:#a7acd0;
+  --gold:#8a5d12; --goldlit:#e8b84a; --ok:#17673a; --warn:#8f4a00;
+  --display:Optima,Candara,"Gill Sans","Segoe UI",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:15px/1.55 var(--body);font-variant-numeric:tabular-nums}
+.page{max-width:1120px;margin:0 auto;padding:40px 20px 72px}
+header{max-width:68ch;margin-bottom:36px}
+h1{font:600 clamp(28px,4.6vw,44px)/1.1 var(--display);letter-spacing:-.01em;margin:0 0 14px}
+header p{margin:0;color:var(--mute);font-size:16px}
+.layout{display:grid;grid-template-columns:288px minmax(0,1fr);gap:44px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr);gap:28px}}
+h2{font:600 20px/1.2 var(--display);margin:0 0 14px}
+
+/* panel parameter */
+.rail{position:sticky;top:20px;padding-right:28px;border-right:1px solid var(--line)}
+@media (max-width:860px){.rail{position:static;padding:0 0 24px;border-right:0;border-bottom:1px solid var(--line)}}
+.field{margin-bottom:18px}
+.field label,.field .lab{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:14px;margin-bottom:6px}
+.val{font:600 16px var(--display);color:var(--gold)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink);opacity:.5}
+input[type=range]::-moz-range-track{height:2px;background:rgba(25,28,58,.5)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-7px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+input[type=range]:hover::-webkit-slider-thumb{background:var(--goldlit)}
+input[type=number]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#f8f9fd;color:var(--ink)}
+fieldset{border:0;margin:22px 0 0;padding:0}
+legend{font-weight:600;font-size:14px;padding:0;margin-bottom:6px}
+.chk{display:flex;align-items:center;gap:9px;padding:5px 0;font-size:14px;cursor:pointer}
+.chk input{width:16px;height:16px;margin:0;accent-color:var(--ink)}
+.chk small{color:var(--mute);margin-left:auto}
+.hint{color:var(--mute);font-size:13px;margin:8px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:22px}
+button{font:inherit;cursor:pointer}
+#run{background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:10px 22px;font-weight:600}
+#run:hover{background:#2b2f5c}
+#run:disabled{opacity:.55;cursor:wait}
+.link{background:none;border:0;padding:4px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.link:hover{text-decoration-color:var(--ink)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+#status{min-height:20px;margin:12px 0 0;font-size:13px;color:var(--mute)}
+
+/* panggung rasi */
+.stage{background:radial-gradient(120% 90% at 20% 0%,var(--night2),var(--night) 62%);color:var(--star);border-radius:18px;padding:22px 22px 18px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.tabs button{background:transparent;color:var(--starmute);border:1px solid rgba(233,235,248,.22);border-radius:999px;padding:5px 14px;font-size:14px}
+.tabs button:hover{color:var(--star);border-color:rgba(233,235,248,.5)}
+.tabs button[aria-selected=true]{background:var(--star);color:var(--night);border-color:var(--star);font-weight:600}
+.tabs button:focus-visible{outline-color:var(--goldlit)}
+.sky{display:block;width:100%;height:auto}
+.sky text{font-family:var(--display)}
+.sky.narrow text{paint-order:stroke;stroke:var(--night);stroke-width:5px;stroke-linejoin:round}
+.nm{font-size:17px;font-weight:600;fill:var(--star)}
+.ik{font-size:13.5px;fill:var(--starmute);font-family:var(--body)!important}
+.link-dim{stroke:rgba(233,235,248,.28);stroke-width:1;stroke-dasharray:2 6}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--starmute);margin:2px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(233,235,248,.18);padding-top:14px}
+.tally div+div{padding-left:18px;border-left:1px solid rgba(233,235,248,.18)}
+.tally dt{font-size:13px;color:var(--starmute);margin:0}
+.tally dd{margin:2px 0 0;font:600 24px/1.2 var(--display)}
+.tally dd small{display:block;font:400 13px var(--body);color:var(--starmute);margin-top:2px}
+.gapnote{margin:12px 0 0;font-size:14px;color:var(--star)}
+.empty{padding:56px 12px;text-align:center;color:var(--starmute)}
+@media (max-width:520px){.tally{grid-template-columns:1fr;gap:12px}.tally div+div{padding-left:0;border-left:0;border-top:1px solid rgba(233,235,248,.18);padding-top:12px}}
+
+/* animasi satu kali saat hasil baru muncul */
+.enter .node{opacity:0;animation:rise .5s ease-out forwards;animation-delay:calc(var(--i)*.14s)}
+.enter .res{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s ease-out forwards;animation-delay:calc(.2s + var(--i)*.14s)}
+@keyframes rise{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.node{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.enter .node,.enter .res{animation:none;opacity:1;stroke-dashoffset:0}}
+
+/* perbandingan */
+.compare{margin-top:44px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+tr.on td:first-child{box-shadow:inset 3px 0 0 var(--gold);padding-left:12px}
+td.skip{text-align:left;color:var(--warn)}
+.good{color:var(--ok);font-weight:600}
+.bar{display:block;height:6px;margin-top:6px;border-radius:3px;background:rgba(25,28,58,.1);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.cell-n{min-width:120px}
+.note{color:var(--mute);font-size:13px;max-width:78ch;margin:12px 0 0}
+.tbl-wrap{overflow-x:auto}
+@media (max-width:520px){
+  .compare table{font-size:13px}
+  .compare th,.compare td{padding:8px 5px}
+  .compare th:last-child,.compare td:last-child{padding-right:0}
+  .compare .cell-n{min-width:0}
+  .compare td .hint{display:block;font-size:12px}
+}
+
+/* pool */
+.poolbox{margin-top:36px}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+.pool{max-height:300px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:#f8f9fd}
+.pool th{position:sticky;top:0;background:#f8f9fd}
+.pool td,.pool th{padding:6px 12px;font-size:13px}
+.pool td:first-child,.pool th:first-child{padding-left:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;border:1px solid rgba(25,28,58,.35);vertical-align:-1px}
+.foot{color:var(--mute);font-size:13px;max-width:78ch;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <h1>Menyusun tim Genshin Impact dengan empat strategi algoritma</h1>
+  <p>Pilih <em>k</em> karakter dengan skor tim tertinggi memakai Brute Force, Greedy, Runut-balik, dan Branch &amp; Bound. Skor tim adalah jumlah IKT anggota ditambah β untuk setiap elemen yang punya dua anggota atau lebih (resonansi). Tim boleh berisi paling banyak <em>M</em> karakter bintang 5.</p>
+</header>
+
+<div class="layout">
+<aside class="rail" aria-label="Parameter">
+  <h2>Parameter</h2>
+  <div class="field"><label for="k">Ukuran tim (k)<span class="val" id="vk"></span></label><input id="k" type="range" min="2" max="6" step="1" value="4"></div>
+  <div class="field"><label for="M">Maksimal bintang 5 (M)<span class="val" id="vM"></span></label><input id="M" type="range" min="0" max="6" step="1" value="2"></div>
+  <div class="field"><label for="b">Bonus resonansi (β)<span class="val" id="vb"></span></label><input id="b" type="range" min="0" max="0.3" step="0.05" value="0.1"></div>
+  <div class="field"><label for="n">Karakter dalam pool (n)<span class="val" id="vn"></span></label><input id="n" type="range" min="10" max="123" step="1" value="123"></div>
+  <div class="field"><label for="seed">Seed pool acak</label><input id="seed" type="number" value="1" min="0" step="1"></div>
+  <p class="hint" id="comb"></p>
+  <fieldset>
+    <legend>Algoritma yang dijalankan</legend>
+    <label class="chk"><input type="checkbox" id="aBF"><span>Brute Force</span><small>lambat</small></label>
+    <label class="chk"><input type="checkbox" id="aBT"><span>Runut-balik</span><small>lambat</small></label>
+    <label class="chk"><input type="checkbox" id="aBB" checked><span>Branch &amp; Bound</span></label>
+    <label class="chk"><input type="checkbox" id="aG" checked><span>Greedy</span></label>
+  </fieldset>
+  <p class="hint">Pada n = 123, Brute Force dan Runut-balik memerlukan beberapa detik.</p>
+  <div class="actions">
+    <button id="run" type="button">Jalankan</button>
+    <button id="reset" class="link" type="button">Pakai pengaturan paper</button>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</aside>
+
+<main>
+  <section class="stage" id="tm" aria-label="Tim yang ditemukan">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Pilih algoritma"></div>
+    <div id="sky"></div>
+    <div class="legend" id="legend" hidden>
+      <span><svg width="14" height="14" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M0,-7 L2,-2 L7,0 L2,2 L0,7 L-2,2 L-7,0 L-2,-2 Z" fill="#e8b84a"/></svg>Bintang 5</span>
+      <span><i style="background:var(--star)"></i>Garis resonansi, warna elemen</span>
+      <span>Ukuran bintang mengikuti IKT</span>
+    </div>
+    <dl class="tally" id="tally" hidden></dl>
+    <p class="gapnote" id="gapnote"></p>
+  </section>
+
+  <section class="compare" id="res" hidden>
+    <h2>Perbandingan algoritma</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Algoritma</th><th>Skor</th><th>Simpul</th><th>Waktu</th><th>Selisih dari optimal</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <p class="note">Batang pada kolom simpul memakai skala logaritma. Brute Force menghitung kombinasi yang dibangkitkan, Runut-balik menghitung simpul pohon ruang status yang dikunjungi, dan Branch &amp; Bound menghitung simpul yang diperluas. Definisinya berbeda, jadi bandingkan sebagai ukuran besar pekerjaan. Waktu bergantung pada perangkatmu.</p>
+  </section>
+
+  <section class="poolbox">
+    <details>
+      <summary>Daftar karakter dalam pool (<span id="pc"></span>)</summary>
+      <div class="pool"><table><thead><tr><th>Karakter</th><th>Bintang</th><th>Elemen</th><th>IKT</th></tr></thead><tbody id="pt"></tbody></table></div>
+    </details>
+    <p class="foot">Data karakter berasal dari paket genshin-db 5.2.15 (123 karakter). IKT = 0,50·ATK′ + 0,25·HP′ + 0,25·DEF′ pada level 90, dengan statistik dinormalisasi min–max. Bobot, β, dan M adalah asumsi penelitian. Pengaturan paper: n = 123, k = 4, M = 2, β = 0,10, dengan skor optimal 2,9160.</p>
+  </section>
+</main>
+</div>
+</div>
+<script>
+const D=[["Skirk", 5, "Cryo", 0.7939324836668197], ["Mavuika", 5, "Pyro", 0.7914389636155956], ["Varesa", 5, "Electro", 0.7872992197436104], ["Varka", 5, "Anemo", 0.7844582506442586], ["Xiao", 5, "Anemo", 0.7843832429384225], ["Flins", 5, "Electro", 0.7843420180866926], ["Navia", 5, "Geo", 0.7823880798389927], ["Durin", 5, "Pyro", 0.7801723964702318], ["Vesna", 5, "Anemo", 0.7773646526721836], ["Nefer", 5, "Dendro", 0.7740650106773179], ["Lohen", 5, "Cryo", 0.7719222528162155], ["Escoffier", 5, "Cryo", 0.7678416942930071], ["Kamisato Ayaka", 5, "Cryo", 0.7673768020716518], ["Arlecchino", 5, "Pyro", 0.7667045702820199], ["Chiori", 5, "Geo", 0.7652518441208566], ["Sandrone", 5, "Cryo", 0.7649525948546384], ["Eula", 5, "Cryo", 0.7641435333659652], ["Raiden Shogun", 5, "Electro", 0.7630057843085716], ["Clorinde", 5, "Electro", 0.7620622667244248], ["Odette", 5, "Cryo", 0.7600790702928564], ["Kinich", 5, "Dendro", 0.7584991872086839], ["Diluc", 5, "Pyro", 0.7584609473155101], ["Ineffa", 5, "Electro", 0.7582667104214584], ["Emilie", 5, "Dendro", 0.7528023209513849], ["Keqing", 5, "Electro", 0.7485448098117475], ["Cyno", 5, "Electro", 0.7474046892778787], ["Alhaitham", 5, "Dendro", 0.7304998252376296], ["Wriothesley", 5, "Cryo", 0.7256866811573206], ["Shenhe", 5, "Cryo", 0.7241139252886942], ["Qiqi", 5, "Cryo", 0.7167647694292332], ["Tartaglia", 5, "Hydro", 0.7157263299884971], ["Kaedehara Kazuha", 5, "Anemo", 0.7120311655843363], ["Kamisato Ayato", 5, "Hydro", 0.7105116478319577], ["Xilonen", 5, "Geo", 0.6994989455145658], ["Albedo", 5, "Geo", 0.6573547643637715], ["Dehya", 5, "Pyro", 0.6483745181173204], ["Arataki Itto", 5, "Geo", 0.6414279859967897], ["Zhongli", 5, "Geo", 0.6411855016773798], ["Zibai", 5, "Geo", 0.6380291764736016], ["Jean", 5, "Anemo", 0.634639477728024], ["Furina", 5, "Hydro", 0.6289025715917432], ["Nilou", 5, "Hydro", 0.6143041383869281], ["Gaming", 4, "Pyro", 0.5924706602026483], ["Mitya", 5, "Electro", 0.5742168599976984], ["Chasca", 5, "Anemo", 0.5694578542917657], ["Nicole", 5, "Pyro", 0.556461463871645], ["Ganyu", 5, "Cryo", 0.5548211964512244], ["Yae Miko", 5, "Electro", 0.5537360924567912], ["Xianyun", 5, "Anemo", 0.5480839923098751], ["Alyosha", 4, "Electro", 0.5448104678161018], ["Wanderer", 5, "Anemo", 0.5432104714950998], ["Yoimiya", 5, "Pyro", 0.5381648698475564], ["Xinyan", 4, "Pyro", 0.5334688569467205], ["Freminet", 4, "Cryo", 0.5316940085988234], ["Sayu", 4, "Anemo", 0.5221675882344711], ["Lyney", 5, "Pyro", 0.5216645555560979], ["Klee", 5, "Pyro", 0.5201581213118373], ["Sangonomiya Kokomi", 5, "Hydro", 0.5196863763945566], ["Yelan", 5, "Hydro", 0.518189018612121], ["Rosaria", 4, "Cryo", 0.5125411485558473], ["Kaveh", 4, "Dendro", 0.5094103755929569], ["Razor", 4, "Electro", 0.5094103755929569], ["Nahida", 5, "Dendro", 0.5083537789584025], ["Yumemizuki Mizuki", 5, "Anemo", 0.5075885917531203], ["Lynette", 4, "Anemo", 0.5016649557828915], ["Mona", 5, "Hydro", 0.49965062955612405], ["Kaeya", 4, "Cryo", 0.49820663792864356], ["Kachina", 4, "Geo", 0.49274442808598995], ["Dori", 4, "Electro", 0.49162618817336384], ["Mika", 4, "Cryo", 0.49042950488086157], ["Kuki Shinobu", 4, "Electro", 0.4816215743530068], ["Yaoyao", 4, "Dendro", 0.4816215743530068], ["Beidou", 4, "Electro", 0.48129768125183925], ["Neuvillette", 5, "Hydro", 0.47487042382653794], ["Hu Tao", 5, "Pyro", 0.47204470662986253], ["Tighnari", 5, "Dendro", 0.4681449799468072], ["Venti", 5, "Anemo", 0.4670072347441888], ["Illuga", 4, "Geo", 0.4617312564747522], ["Noelle", 4, "Geo", 0.45801984722846545], ["Lauma", 5, "Dendro", 0.4562732073458876], ["Bennett", 4, "Pyro", 0.456226095950219], ["Valeriy", 4, "Electro", 0.44917136004477776], ["Iansan", 4, "Electro", 0.44423160360372344], ["Mualani", 5, "Hydro", 0.4400617141445038], ["Aloy", 5, "Cryo", 0.4297595585035232], ["Aino", 4, "Hydro", 0.42077019794525417], ["Xiangling", 4, "Pyro", 0.40823439193744193], ["Shikanoin Heizou", 4, "Anemo", 0.407753770034053], ["Chongyun", 4, "Cryo", 0.397612537463685], ["Layla", 4, "Cryo", 0.3932875450862844], ["Aether", 5, "None", 0.3912003819250065], ["Candace", 4, "Hydro", 0.3912003819250065], ["Kirara", 4, "Dendro", 0.3898378456037803], ["Thoma", 4, "Pyro", 0.38598247043645784], ["Xingqiu", 4, "Hydro", 0.3853829014232356], ["Yun Jin", 4, "Geo", 0.36975417738658356], ["Chevreuse", 4, "Pyro", 0.3558381318163895], ["Baizhu", 5, "Dendro", 0.35249158942109954], ["Sigewinne", 5, "Hydro", 0.35249158942109954], ["Lan Yan", 4, "Anemo", 0.34708966026790694], ["Dahlia", 4, "Hydro", 0.34501502089544883], ["Linnea", 5, "Geo", 0.34059229845887984], ["Fischl", 4, "Electro", 0.3400690987758985], ["Ororon", 4, "Electro", 0.3385726457594621], ["Yanfei", 4, "Pyro", 0.33469170573477686], ["Lisa", 4, "Electro", 0.3197448582383713], ["Amber", 4, "Pyro", 0.31377674280659995], ["Sethos", 4, "Electro", 0.31287100626393977], ["Jahoda", 4, "Anemo", 0.3101257807357656], ["Prune", 4, "Anemo", 0.3073469104638873], ["Citlali", 5, "Cryo", 0.3001583133663362], ["Diona", 4, "Cryo", 0.29778631437480346], ["Ningguang", 4, "Geo", 0.2918004997633641], ["Collei", 4, "Dendro", 0.2819514263597631], ["Faruzan", 4, "Anemo", 0.2818825038407737], ["Kujou Sara", 4, "Electro", 0.27986425559670347], ["Gorou", 4, "Geo", 0.26642271673935347], ["Sucrose", 4, "Anemo", 0.25836741134218083], ["Ifa", 4, "Anemo", 0.25541974201522855], ["Barbara", 4, "Hydro", 0.24118277875332167], ["Charlotte", 4, "Cryo", 0.24048380720428691], ["Vodyanitsa", 5, "Hydro", 0.23968361880549677], ["Columbina", 5, "Hydro", 0.22841705936968315]];
+const $=id=>document.getElementById(id);
+const fmt=(v,d=4)=>v.toFixed(d).replace('.',',');
+const thou=n=>Math.round(n).toLocaleString('id-ID');
+const LIMIT=6e7;
+function comb(n,k){let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function getPool(){
+  const n=+$('n').value;
+  if(n>=D.length) return D.map((_,i)=>i);
+  const r=mulberry32(+$('seed').value||0), idx=D.map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  return idx.slice(0,n).sort((a,b)=>a-b);   // D sudah urut menurun menurut IKT
+}
+const ELEMS=[...new Set(D.map(d=>d[2]))].filter(e=>e!=='None');
+function mkProblem(pool,k,M,beta){
+  return {n:pool.length,k,M,beta,idx:pool,v:pool.map(i=>D[i][3]),e:pool.map(i=>D[i][2]==='None'?-1:ELEMS.indexOf(D[i][2])),s5:pool.map(i=>D[i][1]===5?1:0),cnt:new Int8Array(ELEMS.length)};
+}
+function scoreOf(P,idx){
+  let base=0;const c=P.cnt;c.fill(0);
+  for(let j=0;j<idx.length;j++){const i=idx[j];base+=P.v[i];const e=P.e[i];if(e>=0)c[e]++}
+  let res=0;for(let e=0;e<c.length;e++)if(c[e]>=2)res++;
+  return base+P.beta*res;
+}
+// 1. Brute Force
+function bruteForce(P){
+  const n=P.n,k=P.k;let best=-1,bt=null,count=0;
+  const c=Array.from({length:k},(_,i)=>i);
+  if(k>n)return {score:null,team:null,nodes:0};
+  for(;;){
+    count++;
+    let n5=0;for(let j=0;j<k;j++)n5+=P.s5[c[j]];
+    if(n5<=P.M){const sc=scoreOf(P,c);if(sc>best){best=sc;bt=c.slice()}}
+    let i=k-1;while(i>=0&&c[i]===n-k+i)i--;
+    if(i<0)break;c[i]++;for(let j=i+1;j<k;j++)c[j]=c[j-1]+1;
+  }
+  return {score:bt?best:null,team:bt,nodes:count};
+}
+// 2. Greedy: himpunan kandidat C, seleksi = kenaikan skor terbesar, kelayakan = batas bintang 5
+function greedy(P){
+  const S=[],used=new Set();
+  while(S.length<P.k){
+    let bx=-1,bg=-Infinity;const cur=S.length?scoreOf(P,S):0;
+    for(let x=0;x<P.n;x++){
+      if(used.has(x))continue;
+      let n5=P.s5[x];for(const i of S)n5+=P.s5[i];
+      if(n5>P.M)continue;
+      const g=scoreOf(P,S.concat([x]))-cur;
+      if(g>bg){bg=g;bx=x}
+    }
+    if(bx<0)return {score:null,team:null,nodes:0};
+    S.push(bx);used.add(bx);
+  }
+  return {score:scoreOf(P,S),team:S.slice().sort((a,b)=>a-b),nodes:0};
+}
+// 3. Runut-balik: DFS pada pohon ruang status; fungsi pembatas = batas bintang 5
+function backtracking(P){
+  let best=-1,bt=null,nodes=0;const S=[];
+  (function rec(start,n5){
+    nodes++;
+    if(S.length===P.k){const sc=scoreOf(P,S);if(sc>best){best=sc;bt=S.slice()}return}
+    const lim=P.n-(P.k-S.length)+1;
+    for(let i=start;i<lim;i++){
+      if(n5+P.s5[i]>P.M)continue;   // simpul mati
+      S.push(i);rec(i+1,n5+P.s5[i]);S.pop();
+    }
+  })(0,0);
+  return {score:bt?best:null,team:bt,nodes};
+}
+// 4. Branch & Bound: least cost search, c^(i) = -(taksiran skor tertinggi lewat simpul i)
+class Heap{constructor(){this.a=[]}
+  less(x,y){return x.c<y.c||(x.c===y.c&&x.t<y.t)}
+  push(x){const a=this.a;a.push(x);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(this.less(a[i],a[p])){[a[i],a[p]]=[a[p],a[i]];i=p}else break}}
+  pop(){const a=this.a,top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){let l=2*i+1,r=l+1,m=i;if(l<a.length&&this.less(a[l],a[m]))m=l;if(r<a.length&&this.less(a[r],a[m]))m=r;if(m===i)break;[a[i],a[m]]=[a[m],a[i]];i=m}}return top}
+  get size(){return this.a.length}}
+function branchBound(P){
+  const pref=[0];for(const x of P.v)pref.push(pref[pref.length-1]+x);
+  const maxres=Math.floor(P.k/2);
+  const ub=(nxt,ssum,r)=>{const j=Math.min(nxt+r,P.n);return ssum+(pref[j]-pref[nxt])+P.beta*maxres};
+  const H=new Heap();let tie=0,expanded=0,generated=1;
+  H.push({c:-ub(0,0,P.k),t:0,nxt:0,sum:0,n5:0,S:[]});
+  while(H.size){
+    const q=H.pop();
+    if(q.S.length===P.k)return {score:-q.c,team:q.S,nodes:expanded,generated};
+    expanded++;
+    const r=P.k-q.S.length;
+    for(let i=q.nxt;i<=P.n-r;i++){
+      if(q.n5+P.s5[i]>P.M)continue;
+      const S2=q.S.concat([i]),sum2=q.sum+P.v[i];
+      const u=S2.length===P.k?scoreOf(P,S2):ub(i+1,sum2,P.k-S2.length);
+      generated++;tie++;
+      H.push({c:-u,t:tie,nxt:i+1,sum:sum2,n5:q.n5+P.s5[i],S:S2});
+    }
+  }
+  return {score:null,team:null,nodes:expanded,generated};
+}
+const ALGOS=[
+ {id:'aBF',name:'Brute Force',f:bruteForce,big:true,exact:true},
+ {id:'aBT',name:'Runut-balik',f:backtracking,big:true,exact:true},
+ {id:'aBB',name:'Branch & Bound',f:branchBound,exact:true},
+ {id:'aG',name:'Greedy',f:greedy,exact:false}];
+const ELC={Pyro:'#ec6a3f',Hydro:'#4a96e6',Anemo:'#35c4a4',Electro:'#a468ea',Dendro:'#86c234',Cryo:'#7fd3ee',Geo:'#e8b035',None:'#9aa0c4'};
+const ELN=e=>e==='None'?'tanpa elemen':e;
+const GOLD='#e8b84a';
+const WAVE=[-52,38,-30,56,-44,30];
+let OUT=[],PROB=null,SEL=0,OPT=null;
+
+function teamInfo(r,P){
+  const members=r.team.map(i=>{const d=D[P.idx[i]];return {name:d[0],star:d[1],el:d[2],ikt:d[3]}});
+  const by={};members.forEach(m=>{if(m.el!=='None')(by[m.el]=by[m.el]||[]).push(m)});
+  const groups=Object.keys(by).filter(e=>by[e].length>=2);
+  return {members,groups,sum:members.reduce((s,m)=>s+m.ikt,0)};
+}
+function skyBackdrop(W,H){
+  const r=mulberry32(7);let s='';
+  for(let i=0;i<Math.round(46*W*H/(680*320));i++)s+=`<circle cx="${(r()*W).toFixed(1)}" cy="${(r()*H).toFixed(1)}" r="${(0.5+r()*1.1).toFixed(2)}" fill="#e9ebf8" opacity="${(0.15+r()*0.45).toFixed(2)}"/>`;
+  return s;
+}
+const BACK=skyBackdrop(680,320);
+const NARROW=420;   // lebar area rasi (px) di bawah ini: tata letak zigzag dua kolom untuk ponsel
+const isNarrow=()=>$('sky').clientWidth<NARROW;
+function skySVG(r,P,animate){
+  const T=teamInfo(r,P),k=T.members.length,narrow=isNarrow();
+  lastNarrow=narrow;
+  const W=narrow?340:680,H=narrow?60+95*Math.max(0,k-1)+90:320;
+  const rad=m=>8+14*Math.min(1,Math.max(0,(m.ikt-0.2)/0.6));
+  const pos=T.members.map((m,i)=>narrow?{x:i%2?240:100,y:50+95*i,rad:rad(m)}:{x:k>1?70+540*i/(k-1):340,y:160+WAVE[i%WAVE.length],rad:rad(m)});
+  let g='';
+  for(let i=0;i<k-1;i++)g+=`<line class="link-dim" x1="${pos[i].x}" y1="${pos[i].y}" x2="${pos[i+1].x}" y2="${pos[i+1].y}"/>`;
+  let ri=0;
+  T.groups.forEach(e=>{
+    const idx=T.members.map((m,i)=>m.el===e?i:-1).filter(i=>i>=0);
+    for(let a=0;a<idx.length;a++)for(let b=a+1;b<idx.length;b++){
+      const p=pos[idx[a]],q=pos[idx[b]];
+      g+=`<line class="res" style="--i:${ri++}" pathLength="1" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${ELC[e]}" stroke-width="3.5" stroke-linecap="round"/>`;
+    }
+  });
+  T.members.forEach((m,i)=>{
+    const p=pos[i],c=ELC[m.el];
+    g+=`<g class="node" style="--i:${i}"><circle cx="${p.x}" cy="${p.y}" r="${(p.rad*2.3).toFixed(1)}" fill="${c}" opacity=".16"/>`+
+       `<circle cx="${p.x}" cy="${p.y}" r="${p.rad.toFixed(1)}" fill="${c}" stroke="#e9ebf8" stroke-width="1.5"/>`+
+       (m.star===5?`<path d="M0,-8 L2.2,-2.2 L8,0 L2.2,2.2 L0,8 L-2.2,2.2 L-8,0 L-2.2,-2.2 Z" transform="translate(${p.x} ${(p.y-p.rad-17).toFixed(1)})" fill="${GOLD}"/>`:'')+
+       `<text class="nm" x="${p.x}" y="${(p.y+p.rad+24).toFixed(1)}" text-anchor="middle">${m.name}</text>`+
+       `<text class="ik" x="${p.x}" y="${(p.y+p.rad+41).toFixed(1)}" text-anchor="middle">${ELN(m.el)}, IKT ${fmt(m.ikt,3)}</text></g>`;
+  });
+  const label=T.members.map(m=>`${m.name} (${ELN(m.el)}${m.star===5?', bintang 5':''})`).join('; ');
+  return `<svg class="sky${narrow?' narrow':''} ${animate?'enter':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tim: ${label}">${narrow?skyBackdrop(W,H):BACK}${g}</svg>`;
+}
+let lastNarrow=null;
+addEventListener('resize',()=>{if(lastNarrow!==null&&isNarrow()!==lastNarrow&&OUT.length)showStage(false)});
+function showStage(animate){
+  const o=OUT[SEL];if(!o)return;
+  [...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===SEL));
+  [...$('tb').children].forEach(tr=>tr.classList.toggle('on',+tr.dataset.i===OUT.indexOf(o)));
+  if(!o.r.team){
+    $('sky').innerHTML=`<div class="empty">Tidak ada tim yang memenuhi batas bintang 5. Naikkan M atau kecilkan k.</div>`;
+    $('tally').hidden=true;$('legend').hidden=true;$('gapnote').textContent='';return;
+  }
+  const T=teamInfo(o.r,PROB);
+  $('sky').innerHTML=skySVG(o.r,PROB,animate);
+  $('legend').hidden=false;
+  const resTxt=T.groups.length?T.groups.join(', '):'tidak ada';
+  $('tally').innerHTML=`<div><dt>Jumlah IKT</dt><dd>${fmt(T.sum)}</dd></div><div><dt>Resonansi</dt><dd>${T.groups.length} elemen<small>${resTxt}</small></dd></div><div><dt>Skor tim</dt><dd>${fmt(o.r.score)}</dd></div>`;
+  $('tally').hidden=false;
+  if(OPT!=null&&o.r.score!=null){
+    const gap=(OPT-o.r.score)/OPT*100;
+    $('gapnote').textContent=gap<1e-9?(o.a.exact?'Skor ini optimal.':'Greedy menemukan skor optimal pada pengaturan ini.'):`Skor ${fmt(OPT-o.r.score)} lebih rendah dari tim optimal (${fmt(gap,2)}%).`;
+  }else $('gapnote').textContent='';
+}
+function updateLabels(){
+  const k=+$('k').value;$('M').max=k;if(+$('M').value>k)$('M').value=k;
+  $('vk').textContent=k;$('vM').textContent=$('M').value;$('vb').textContent=fmt(+$('b').value,2);
+  const n=+$('n').value;$('vn').textContent=n>=D.length?`${n} (lengkap)`:`${n} (acak)`;
+  $('comb').textContent=`Jumlah kombinasi C(${n}, ${k}) = ${thou(comb(n,k))}`;
+  const pool=getPool();$('pc').textContent=pool.length+' karakter';
+  $('pt').innerHTML=pool.map(i=>`<tr><td>${D[i][0]}</td><td>${D[i][1]}</td><td><span class="dot" style="background:${ELC[D[i][2]]}"></span>${ELN(D[i][2])}</td><td>${fmt(D[i][3])}</td></tr>`).join('');
+}
+['k','M','b','n','seed'].forEach(id=>$(id).addEventListener('input',updateLabels));
+$('reset').onclick=()=>{$('k').value=4;$('M').value=2;$('b').value=0.1;$('n').value=123;$('seed').value=1;['aBF','aBT','aBB','aG'].forEach(i=>$(i).checked=true);updateLabels()};
+const tick=()=>new Promise(r=>setTimeout(r,25));
+async function runAll(){
+  const btn=$('run');btn.disabled=true;
+  const pool=getPool(),k=+$('k').value,M=+$('M').value,beta=+$('b').value;
+  const P=mkProblem(pool,k,M,beta),C=comb(P.n,k);
+  const out=[];
+  for(const a of ALGOS){
+    if(!$(a.id).checked)continue;
+    if(a.big&&C>LIMIT){out.push({a,skip:`Dilewati: C(${P.n}, ${k}) = ${thou(C)} terlalu besar untuk browser. Kecilkan n atau k, atau matikan algoritma ini.`});continue}
+    $('status').textContent=`Menjalankan ${a.name}…`;await tick();
+    const t0=performance.now();const r=a.f(P);const t=performance.now()-t0;
+    out.push({a,r,t});
+  }
+  $('status').textContent='';
+  PROB=P;OUT=out;
+  const exact=out.filter(o=>o.r&&o.a.exact&&o.r.score!=null).map(o=>o.r.score);
+  OPT=exact.length?Math.max(...exact):null;
+  const maxN=Math.max(1,...out.filter(o=>o.r).map(o=>o.r.nodes||0));
+  let html='';
+  out.forEach((o,i)=>{
+    if(o.skip){html+=`<tr data-i="${i}"><td>${o.a.name}</td><td class="skip" colspan="4">${o.skip}</td></tr>`;return}
+    const r=o.r,sc=r.score;
+    const gap=(OPT!=null&&sc!=null)?(OPT-sc)/OPT*100:null;
+    const tt=o.t>=1000?fmt(o.t/1000,2)+' s':fmt(o.t,o.t<10?2:1)+' ms';
+    const w=r.nodes?Math.max(2,Math.log10(r.nodes+1)/Math.log10(maxN+1)*100):0;
+    html+=`<tr data-i="${i}"><td>${o.a.name}${o.a.exact?'':' <span class="hint" style="margin:0">(tidak selalu optimal)</span>'}</td><td>${sc==null?'–':fmt(sc)}</td><td class="cell-n">${r.nodes?thou(r.nodes)+`<span class="bar"><i style="width:${w.toFixed(1)}%"></i></span>`:'–'}</td><td>${tt}</td><td class="${gap!=null&&gap<1e-9?'good':''}">${gap==null?'–':(gap<1e-9?'0% (optimal)':fmt(gap,2)+'%')}</td></tr>`;
+  });
+  $('tb').innerHTML=html;
+  const tabs=$('tabs');tabs.innerHTML='';
+  out.forEach((o,i)=>{
+    if(o.skip)return;
+    const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=o.a.name;
+    b.onclick=()=>{SEL=i;showStage(false)};tabs.appendChild(b);b.dataset.i=i;
+  });
+  // tab index = urutan tombol; petakan ke indeks OUT
+  [...tabs.children].forEach(b=>{const i=+b.dataset.i;b.onclick=()=>{SEL=i;showStage(false)};});
+  SEL=Math.max(0,out.findIndex(o=>!o.skip&&o.a.exact&&o.r.team));if(SEL<0)SEL=Math.max(0,out.findIndex(o=>!o.skip));
+  $('res').hidden=out.length===0;
+  if(out.some(o=>!o.skip)){
+    showStage(true);
+    [...tabs.children].forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===SEL));
+  }else{
+    $('sky').innerHTML=`<div class="empty">Pilih minimal satu algoritma yang bisa dijalankan.</div>`;$('tally').hidden=true;$('legend').hidden=true;
+  }
+  btn.disabled=false;
+  window.__last=out.map(o=>o.skip?{name:o.a.name,skip:true}:{name:o.a.name,score:o.r.score,nodes:o.r.nodes,team:o.r.team&&o.r.team.map(i=>D[PROB.idx[i]][0])});
+}
+$('run').onclick=runAll;
+updateLabels();
+$('sky').innerHTML='<div class="empty">Memuat contoh hasil…</div>';
+runAll();
+</script>
+</body>
+</html>

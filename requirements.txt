@@ -1,0 +1,5 @@
+pandas
+matplotlib
+numpy
+# Hanya untuk screenshot_demo.py (setelah itu jalankan: playwright install chromium)
+playwright
