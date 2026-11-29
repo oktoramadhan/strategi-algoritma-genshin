@@ -22,7 +22,7 @@ fig,ax=plt.subplots(figsize=(3.4,2.3))
 for M,(m,ls) in zip([1,2,3,4],[('o','-'),('s','--'),('^','-.'),('d',':')]):
     xs=[r['beta'] for r in e2 if r['M']==M]; ys=[(r['opt']-r['g'])/r['opt']*100 for r in e2 if r['M']==M]
     ax.plot(xs,ys,marker=m,ls=ls,color='#222',lw=1,ms=3.5,label=f'M = {M}')
-ax.set_xlabel('Bonus resonansi β',fontsize=7); ax.set_ylabel('Selisih greedy dari optimal (%)',fontsize=7)
+ax.set_xlabel('Bonus elemen β',fontsize=7); ax.set_ylabel('Selisih greedy dari optimal (%)',fontsize=7)
 ax.set_xticks([0,.05,.1,.2]); ax.tick_params(labelsize=6); ax.legend(fontsize=6,frameon=False)
 for s in ['top','right']: ax.spines[s].set_visible(False)
 plt.tight_layout(); plt.savefig('fig_t2.png',dpi=300)

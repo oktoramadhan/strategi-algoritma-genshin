@@ -6,7 +6,11 @@ Repositori: https://github.com/oktoramadhan/strategi-algoritma-genshin
 
 ## Masalahnya
 
-Dalam Genshin Impact, pemain memilih 4 karakter untuk satu tim dari 123 karakter yang ada. Ada 9.078.630 kombinasi, dan tim hanya boleh berisi paling banyak 2 karakter bintang 5. Tiap karakter punya nilai (IKT, dari statistik ATK, HP, dan DEF level 90), dan tim mendapat bonus jika dua anggotanya atau lebih satu elemen (resonansi).
+Dalam Genshin Impact, pemain memilih 4 karakter untuk satu tim dari 123 karakter yang ada, sehingga ada 9.078.630 kombinasi. Tiap karakter punya nilai (IKT, dari statistik ATK, HP, dan DEF level 90).
+
+- **Batas jumlah karakter bintang 5 per tim.** Tim boleh berisi paling banyak 2 karakter bintang 5 (karakter langka). Ini batas *jumlah* karakter langka dalam satu tim, bukan rentang bintang.
+- **Bonus elemen.** Tim mendapat bonus β untuk setiap elemen yang punya 2 anggota atau lebih. Di game, efek ini disebut Elemental Resonance.
+- **Ukuran tim.** Di game, tim selalu berisi 4 karakter. Percobaan dengan k = 2 sampai 6 hanya uji skalabilitas hipotetis.
 
 Pertanyaannya: tim mana yang punya skor tertinggi, dan strategi algoritma mana yang menemukannya dengan kerja paling sedikit? Empat strategi dari materi kuliah Strategi Algoritma dibandingkan: Brute Force, Greedy, Runut-balik, dan Branch & Bound.
 

@@ -7,7 +7,7 @@ def load():
     return df
 
 class Prob:
-    """Persoalan: pilih k karakter dari pool, maksimalkan skor tim; maks M karakter bintang 5."""
+    """Persoalan: pilih k karakter dari pool, maksimalkan skor tim; batas jumlah karakter bintang 5 per tim = M."""
     def __init__(s,ikt,elem,star5,k=4,M=2,beta=0.10):
         s.v=list(ikt); s.e=list(elem); s.s5=list(star5); s.n=len(s.v); s.k=k; s.M=M; s.beta=beta
     def score(s,idx):
@@ -31,7 +31,7 @@ def brute_force(p):
         if sc>best: best=sc;bt=c
     return best,bt,{'nodes':cnt,'feasible':feas}
 
-# 2. Greedy: himpunan kandidat C, seleksi = skor marginal terbesar, kelayakan = batas bintang 5
+# 2. Greedy: himpunan kandidat C, seleksi = skor marginal terbesar, kelayakan = batas jumlah karakter bintang 5 per tim
 def greedy(p,use_resonance=True):
     S=[];C=set(range(p.n))
     while len(S)<p.k:
@@ -44,7 +44,7 @@ def greedy(p,use_resonance=True):
         S.append(bestx);C.discard(bestx)
     return p.score(S),tuple(sorted(S)),{'nodes':0}
 
-# 3. Runut-balik: DFS pada pohon ruang status, fungsi pembatas = kelayakan (batas bintang 5)
+# 3. Runut-balik: DFS pada pohon ruang status, fungsi pembatas = kelayakan (batas jumlah karakter bintang 5 per tim)
 def backtracking(p):
     best=[-1,None];nodes=[0]
     def rec(start,S,n5):

@@ -122,15 +122,15 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}
 <div class="page">
 <header>
   <h1>Menyusun tim Genshin Impact dengan empat strategi algoritma</h1>
-  <p>Pilih <em>k</em> karakter dengan skor tim tertinggi memakai Brute Force, Greedy, Runut-balik, dan Branch &amp; Bound. Skor tim adalah jumlah IKT anggota ditambah β untuk setiap elemen yang punya dua anggota atau lebih (resonansi). Tim boleh berisi paling banyak <em>M</em> karakter bintang 5.</p>
+  <p>Pilih <em>k</em> karakter dengan skor tim tertinggi memakai Brute Force, Greedy, Runut-balik, dan Branch &amp; Bound. Skor tim adalah jumlah IKT anggota ditambah bonus elemen β untuk setiap elemen yang punya dua anggota atau lebih (di game disebut Elemental Resonance). Batas jumlah karakter bintang 5 per tim adalah <em>M</em>. Di game tim selalu berisi 4 karakter; nilai <em>k</em> lain hanya untuk uji skalabilitas.</p>
 </header>
 
 <div class="layout">
 <aside class="rail" aria-label="Parameter">
   <h2>Parameter</h2>
-  <div class="field"><label for="k">Ukuran tim (k)<span class="val" id="vk"></span></label><input id="k" type="range" min="2" max="6" step="1" value="4"></div>
-  <div class="field"><label for="M">Maksimal bintang 5 (M)<span class="val" id="vM"></span></label><input id="M" type="range" min="0" max="6" step="1" value="2"></div>
-  <div class="field"><label for="b">Bonus resonansi (β)<span class="val" id="vb"></span></label><input id="b" type="range" min="0" max="0.3" step="0.05" value="0.1"></div>
+  <div class="field"><label for="k">Ukuran tim (k, di game selalu 4)<span class="val" id="vk"></span></label><input id="k" type="range" min="2" max="6" step="1" value="4"></div>
+  <div class="field"><label for="M">Maks. karakter bintang 5 per tim (M)<span class="val" id="vM"></span></label><input id="M" type="range" min="0" max="6" step="1" value="2"></div>
+  <div class="field"><label for="b">Bonus elemen (β)<span class="val" id="vb"></span></label><input id="b" type="range" min="0" max="0.3" step="0.05" value="0.1"></div>
   <div class="field"><label for="n">Karakter dalam pool (n)<span class="val" id="vn"></span></label><input id="n" type="range" min="10" max="123" step="1" value="123"></div>
   <div class="field"><label for="seed">Seed pool acak</label><input id="seed" type="number" value="1" min="0" step="1"></div>
   <p class="hint" id="comb"></p>
@@ -155,7 +155,7 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}
     <div id="sky"></div>
     <div class="legend" id="legend" hidden>
       <span><svg width="14" height="14" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M0,-7 L2,-2 L7,0 L2,2 L0,7 L-2,2 L-7,0 L-2,-2 Z" fill="#e8b84a"/></svg>Bintang 5</span>
-      <span><i style="background:var(--star)"></i>Garis resonansi, warna elemen</span>
+      <span><i style="background:var(--star)"></i>Garis bonus elemen, warna elemen</span>
       <span>Ukuran bintang mengikuti IKT</span>
     </div>
     <dl class="tally" id="tally" hidden></dl>
@@ -220,7 +220,7 @@ function bruteForce(P){
   }
   return {score:bt?best:null,team:bt,nodes:count};
 }
-// 2. Greedy: himpunan kandidat C, seleksi = kenaikan skor terbesar, kelayakan = batas bintang 5
+// 2. Greedy: himpunan kandidat C, seleksi = kenaikan skor terbesar, kelayakan = batas jumlah karakter bintang 5 per tim
 function greedy(P){
   const S=[],used=new Set();
   while(S.length<P.k){
@@ -237,7 +237,7 @@ function greedy(P){
   }
   return {score:scoreOf(P,S),team:S.slice().sort((a,b)=>a-b),nodes:0};
 }
-// 3. Runut-balik: DFS pada pohon ruang status; fungsi pembatas = batas bintang 5
+// 3. Runut-balik: DFS pada pohon ruang status; fungsi pembatas = batas jumlah karakter bintang 5 per tim
 function backtracking(P){
   let best=-1,bt=null,nodes=0;const S=[];
   (function rec(start,n5){
@@ -337,14 +337,14 @@ function showStage(animate){
   [...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===SEL));
   [...$('tb').children].forEach(tr=>tr.classList.toggle('on',+tr.dataset.i===OUT.indexOf(o)));
   if(!o.r.team){
-    $('sky').innerHTML=`<div class="empty">Tidak ada tim yang memenuhi batas bintang 5. Naikkan M atau kecilkan k.</div>`;
+    $('sky').innerHTML=`<div class="empty">Tidak ada tim yang memenuhi batas jumlah karakter bintang 5 per tim. Naikkan M atau kecilkan k.</div>`;
     $('tally').hidden=true;$('legend').hidden=true;$('gapnote').textContent='';return;
   }
   const T=teamInfo(o.r,PROB);
   $('sky').innerHTML=skySVG(o.r,PROB,animate);
   $('legend').hidden=false;
   const resTxt=T.groups.length?T.groups.join(', '):'tidak ada';
-  $('tally').innerHTML=`<div><dt>Jumlah IKT</dt><dd>${fmt(T.sum)}</dd></div><div><dt>Resonansi</dt><dd>${T.groups.length} elemen<small>${resTxt}</small></dd></div><div><dt>Skor tim</dt><dd>${fmt(o.r.score)}</dd></div>`;
+  $('tally').innerHTML=`<div><dt>Jumlah IKT</dt><dd>${fmt(T.sum)}</dd></div><div><dt>Bonus elemen</dt><dd>${T.groups.length} elemen<small>${resTxt}</small></dd></div><div><dt>Skor tim</dt><dd>${fmt(o.r.score)}</dd></div>`;
   $('tally').hidden=false;
   if(OPT!=null&&o.r.score!=null){
     const gap=(OPT-o.r.score)/OPT*100;
