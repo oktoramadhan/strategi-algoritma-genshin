@@ -10,7 +10,7 @@ Dalam Genshin Impact, pemain memilih 4 karakter untuk satu tim dari 123 karakter
 
 - **Batas jumlah karakter bintang 5 per tim.** Tim boleh berisi paling banyak 2 karakter bintang 5 (karakter langka). Ini batas *jumlah* karakter langka dalam satu tim, bukan rentang bintang.
 - **Bonus elemen.** Tim mendapat bonus β untuk setiap elemen yang punya 2 anggota atau lebih. Di game, efek ini disebut Elemental Resonance.
-- **Ukuran tim.** Di game, tim selalu berisi 4 karakter. Percobaan dengan k = 2 sampai 6 hanya uji skalabilitas hipotetis.
+- **Ukuran tim.** Di game, tim selalu berisi 4 karakter. Karena itu ukuran tim dikunci 4 di kode, demo, dan makalah.
 
 Pertanyaannya: tim mana yang punya skor tertinggi, dan strategi algoritma mana yang menemukannya dengan kerja paling sedikit? Empat strategi dari materi kuliah Strategi Algoritma dibandingkan: Brute Force, Greedy, Runut-balik, dan Branch & Bound.
 
@@ -41,7 +41,7 @@ pip install -r requirements.txt
 
 # 4. Jalankan percobaan, lalu buat grafik
 python run_all.py                # hasil ke results.json (beberapa menit)
-python figs.py                   # grafik ke fig_t1.png, fig_t2.png, fig_t3.png
+python figs.py                   # grafik ke fig_t1.png dan fig_t2.png
 ```
 
 #### Opsi B: uv
@@ -58,7 +58,7 @@ uv pip install -r requirements.txt
 
 # 3. Jalankan percobaan, lalu buat grafik
 uv run python run_all.py         # hasil ke results.json (beberapa menit)
-uv run python figs.py            # grafik ke fig_t1.png, fig_t2.png, fig_t3.png
+uv run python figs.py            # grafik ke fig_t1.png dan fig_t2.png
 ```
 
 Hanya untuk membuat ulang tangkapan layar demo (`fig_demo.png`). Jika memakai uv, awali kedua perintah dengan `uv run`.

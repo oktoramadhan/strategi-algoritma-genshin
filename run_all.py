@@ -39,14 +39,5 @@ for n,reps in [(20,10),(30,10),(40,10),(60,8),(80,5),(100,4)]:
     e3.append({'n':n,'reps':reps,**{k:st.mean(v) for k,v in rows.items()},**{'n_'+k:st.mean(v) for k,v in nodes.items()},'gap_mean':st.mean(gap),'gap_max':max(gap),'greedy_opt':opt})
     print('n',n,e3[-1],flush=True)
 out['e3']=e3
-# E4 scaling over k (n=40)
-e4=[]
-for k,M in [(2,1),(3,2),(4,2),(5,3),(6,3)]:
-    idx=pool(40,777); p=P(idx,k,M)
-    bf=timed(brute_force,p);bt=timed(backtracking,p);bb=timed(branch_and_bound,p)
-    assert abs(bf[0]-bb[0])<1e-12 and abs(bt[0]-bb[0])<1e-12,k
-    e4.append({'k':k,'M':M,'BF':bf[3],'BT':bt[3],'BB':bb[3],'n_BF':bf[2]['nodes'],'n_BT':bt[2]['nodes'],'n_BB':bb[2]['nodes']})
-    print('k',e4[-1],flush=True)
-out['e4']=e4
 json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'results.json'),'w'),indent=1)
 print('DONE')
