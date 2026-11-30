@@ -52,6 +52,22 @@ button{font:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
 #status{min-height:20px;margin:12px 0 0;font-size:13px;color:var(--mute)}
 
+/* syarat komposisi opsional */
+details.cons{margin-top:22px;border-top:1px solid var(--line);padding-top:8px}
+.rail:has(details.cons[open]){position:static}
+.cons .sub{font-weight:600;font-size:13px;margin:16px 0 6px}
+.cons .row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;margin-bottom:8px}
+.cons .row.ban{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.cons select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:14px;background:#f8f9fd;color:var(--ink);margin-bottom:8px}
+.cons .row select{margin-bottom:0}
+.cons .field{margin:16px 0 0}
+.elgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;padding:0;list-style:none}
+.chips li{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;font-size:13px;background:#f8f9fd}
+.chips button{background:none;border:0;padding:0 6px;font-size:16px;line-height:1;color:var(--mute)}
+.chips button:hover{color:var(--ink)}
+.err{color:var(--warn);font-size:13px;margin:12px 0 0}
+
 /* panggung rasi */
 .stage{background:radial-gradient(120% 90% at 20% 0%,var(--night2),var(--night) 62%);color:var(--star);border-radius:18px;padding:22px 22px 18px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
@@ -122,18 +138,37 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}
 <div class="page">
 <header>
   <h1>Menyusun tim Genshin Impact dengan empat strategi algoritma</h1>
-  <p>Pilih <em>k</em> karakter dengan skor tim tertinggi memakai Brute Force, Greedy, Runut-balik, dan Branch &amp; Bound. Skor tim adalah jumlah IKT anggota ditambah bonus elemen β untuk setiap elemen yang punya dua anggota atau lebih (di game disebut Elemental Resonance). Batas jumlah karakter bintang 5 per tim adalah <em>M</em>. Di game tim selalu berisi 4 karakter; nilai <em>k</em> lain hanya untuk uji skalabilitas.</p>
+  <p>Pilih <em>k</em> karakter dengan skor tim tertinggi memakai Brute Force, Greedy, Runut-balik, dan Branch &amp; Bound. Skor tim adalah jumlah IKT anggota ditambah β untuk setiap elemen yang punya dua anggota atau lebih (bonus elemen, di game disebut Elemental Resonance). Tim boleh berisi paling banyak <em>M</em> karakter bintang 5.</p>
 </header>
 
 <div class="layout">
 <aside class="rail" aria-label="Parameter">
   <h2>Parameter</h2>
-  <div class="field"><label for="k">Ukuran tim (k, tetap 4 sesuai game)<span class="val" id="vk"></span></label><input id="k" type="range" min="4" max="4" step="1" value="4" disabled></div>
+  <div class="field"><div class="lab">Ukuran tim (k, tetap 4 sesuai game)<span class="val" id="vk">4</span></div></div>
   <div class="field"><label for="M">Maks. karakter bintang 5 per tim (M)<span class="val" id="vM"></span></label><input id="M" type="range" min="0" max="4" step="1" value="2"></div>
   <div class="field"><label for="b">Bonus elemen (β)<span class="val" id="vb"></span></label><input id="b" type="range" min="0" max="0.3" step="0.05" value="0.1"></div>
   <div class="field"><label for="n">Karakter dalam pool (n)<span class="val" id="vn"></span></label><input id="n" type="range" min="10" max="123" step="1" value="123"></div>
   <div class="field"><label for="seed">Seed pool acak</label><input id="seed" type="number" value="1" min="0" step="1"></div>
   <p class="hint" id="comb"></p>
+  <details class="cons" id="cons">
+    <summary>Syarat komposisi (opsional)</summary>
+    <p class="hint">Semua syarat boleh dikosongkan; bila kosong, hasilnya sama dengan pengaturan paper. Syarat berlaku pada tim penuh empat karakter, termasuk karakter yang dikunci.</p>
+    <div class="sub">Wajib elemen (tim memuat minimal N karakter elemen itu)</div>
+    <div class="row"><select id="rq1e" aria-label="Elemen wajib, baris 1"></select><input id="rq1n" type="number" min="1" max="4" step="1" value="2" aria-label="Jumlah minimal N, baris 1"></div>
+    <div class="row"><select id="rq2e" aria-label="Elemen wajib, baris 2"></select><input id="rq2n" type="number" min="1" max="4" step="1" value="2" aria-label="Jumlah minimal N, baris 2"></div>
+    <div class="field"><label for="rmin">Bonus elemen minimal (R ≥ r)<span class="val" id="vr"></span></label><input id="rmin" type="range" min="0" max="2" step="1" value="0"></div>
+    <div class="sub">Kunci karakter (maks. 3, pasti masuk tim)</div>
+    <select id="lk1" aria-label="Karakter terkunci 1"></select>
+    <select id="lk2" aria-label="Karakter terkunci 2"></select>
+    <select id="lk3" aria-label="Karakter terkunci 3"></select>
+    <div class="sub">Larang dari pencarian</div>
+    <div class="row ban"><select id="banSel" aria-label="Karakter yang dilarang"></select><button id="banAdd" class="link" type="button">Tambah</button></div>
+    <ul class="chips" id="banList" aria-label="Karakter terlarang"></ul>
+    <div class="elgrid" id="banEl" role="group" aria-label="Elemen yang dilarang seluruhnya"></div>
+    <p class="hint" id="effinfo"></p>
+    <p class="err" id="conserr" role="alert" hidden></p>
+    <div class="actions" style="margin-top:14px"><button id="creset" class="link" type="button">Reset syarat</button></div>
+  </details>
   <fieldset>
     <legend>Algoritma yang dijalankan</legend>
     <label class="chk"><input type="checkbox" id="aBF"><span>Brute Force</span><small>lambat</small></label>
@@ -164,6 +199,7 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}
 
   <section class="compare" id="res" hidden>
     <h2>Perbandingan algoritma</h2>
+    <p class="note" id="consum" hidden></p>
     <div class="tbl-wrap"><table>
       <thead><tr><th>Algoritma</th><th>Skor</th><th>Simpul</th><th>Waktu</th><th>Selisih dari optimal</th></tr></thead>
       <tbody id="tb"></tbody>
@@ -189,16 +225,32 @@ const thou=n=>Math.round(n).toLocaleString('id-ID');
 const LIMIT=6e7;
 function comb(n,k){let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function getPool(){
-  const n=+$('n').value;
-  if(n>=D.length) return D.map((_,i)=>i);
-  const r=mulberry32(+$('seed').value||0), idx=D.map((_,i)=>i);
-  for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
-  return idx.slice(0,n).sort((a,b)=>a-b);   // D sudah urut menurun menurut IKT
+const K=4;   // ukuran tim dikunci empat sesuai aturan game; fungsi algoritma tetap berparameter k
+// kumpulan efektif: subset acak (atau lengkap), ditambah karakter terkunci, dikurangi karakter/elemen terlarang
+function poolFrom(n,seed,c){
+  let idx=D.map((_,i)=>i);
+  if(n<D.length){
+    const r=mulberry32(seed||0);
+    for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+    idx=idx.slice(0,n);
+  }
+  const s=new Set(idx);c.lock.forEach(i=>s.add(i));
+  const ban=new Set(c.banChars),be=new Set(c.banElems);
+  return [...s].filter(i=>!ban.has(i)&&!be.has(D[i][2])).sort((a,b)=>a-b);   // D sudah urut menurun menurut IKT
 }
+function getPool(){return poolFrom(+$('n').value,+$('seed').value||0,readCons())}
 const ELEMS=[...new Set(D.map(d=>d[2]))].filter(e=>e!=='None');
-function mkProblem(pool,k,M,beta){
-  return {n:pool.length,k,M,beta,idx:pool,v:pool.map(i=>D[i][3]),e:pool.map(i=>D[i][2]==='None'?-1:ELEMS.indexOf(D[i][2])),s5:pool.map(i=>D[i][1]===5?1:0),cnt:new Int8Array(ELEMS.length)};
+function mkProblem(pool,k,M,beta,cons){
+  cons=cons||{};
+  const pos=new Map(pool.map((d,i)=>[d,i]));
+  const fixed=(cons.lock||[]).map(d=>pos.get(d)).sort((a,b)=>a-b);
+  const fs=new Set(fixed),cand=[];
+  for(let i=0;i<pool.length;i++)if(!fs.has(i))cand.push(i);
+  const req=(cons.req||[]).filter(([,N])=>N>0).map(([e,N])=>[ELEMS.indexOf(e),N]);
+  const P={n:pool.length,k,M,beta,idx:pool,v:pool.map(i=>D[i][3]),e:pool.map(i=>D[i][2]==='None'?-1:ELEMS.indexOf(D[i][2])),s5:pool.map(i=>D[i][1]===5?1:0),cnt:new Int8Array(ELEMS.length),
+    fixed,cand,m:cand.length,k2:k-fixed.length,req,rmin:cons.rmin||0};
+  P.cv=cand.map(i=>P.v[i]);P.extra=req.length>0||P.rmin>0;
+  return P;
 }
 function scoreOf(P,idx){
   let base=0;const c=P.cnt;c.fill(0);
@@ -206,74 +258,151 @@ function scoreOf(P,idx){
   let res=0;for(let e=0;e<c.length;e++)if(c[e]>=2)res++;
   return base+P.beta*res;
 }
-// 1. Brute Force
+// bantu syarat opsional: kelayakan tambahan, pemangkasan syarat elemen, dan cek "masih bisa dilengkapi"
+function feasibleExtra(P,full){
+  const c=P.cnt;c.fill(0);
+  for(let j=0;j<full.length;j++){const e=P.e[full[j]];if(e>=0)c[e]++}
+  for(const [e,N] of P.req)if(c[e]<N)return false;
+  if(P.rmin>0){let res=0;for(let e=0;e<c.length;e++)if(c[e]>=2)res++;if(res<P.rmin)return false}
+  return true;
+}
+function suffixCounts(P){return P.req.map(([e])=>{const a=new Int32Array(P.m+1);for(let j=P.m-1;j>=0;j--)a[j]=a[j+1]+(P.e[P.cand[j]]===e?1:0);return a})}
+function reqDead(P,have,rem,start,suf){
+  let need=0;
+  for(let t=0;t<P.req.length;t++){const d=P.req[t][1]-have[t];if(d>0){if(d>suf[t][start])return true;need+=d}}
+  return need>rem;
+}
+function completable(P,T){
+  const slots=P.k-T.length;let n5=0;for(const i of T)n5+=P.s5[i];
+  if(n5>P.M)return false;
+  const inT=new Set(T);let needTot=0,stars=0,nonUsed=0,totNon=0,totStar=0;
+  const pool=P.cand.filter(i=>!inT.has(i));
+  for(const i of pool){if(P.s5[i])totStar++;else totNon++}
+  for(const [e,N] of P.req){
+    let have=0;for(const i of T)if(P.e[i]===e)have++;
+    const d=N-have;if(d<=0)continue;
+    let a=0,b=0;for(const i of pool)if(P.e[i]===e){if(P.s5[i])b++;else a++}
+    if(d>a+b)return false;
+    const tn=Math.min(d,a);needTot+=d;nonUsed+=tn;stars+=d-tn;
+  }
+  if(needTot>slots)return false;
+  const allow=P.M-n5-stars;if(allow<0)return false;
+  const fill=slots-needTot,fNon=Math.min(fill,totNon-nonUsed);
+  return fill-fNon<=Math.min(allow,totStar-stars);
+}
+const byNum=(a,b)=>a-b;
+// 1. Brute Force: semua kombinasi k' kandidat sisa; kelayakan diperiksa pada tim penuh (S0 + kombinasi)
 function bruteForce(P){
-  const n=P.n,k=P.k;let best=-1,bt=null,count=0;
-  const c=Array.from({length:k},(_,i)=>i);
-  if(k>n)return {score:null,team:null,nodes:0};
+  const m=P.m,k2=P.k2,F=P.fixed.length,cand=P.cand;
+  if(k2>m||k2<0)return {score:null,team:null,nodes:0};
+  let best=-1,bt=null,count=0;
+  const c=Array.from({length:k2},(_,i)=>i),full=P.fixed.concat(new Array(k2).fill(0));
   for(;;){
     count++;
-    let n5=0;for(let j=0;j<k;j++)n5+=P.s5[c[j]];
-    if(n5<=P.M){const sc=scoreOf(P,c);if(sc>best){best=sc;bt=c.slice()}}
-    let i=k-1;while(i>=0&&c[i]===n-k+i)i--;
-    if(i<0)break;c[i]++;for(let j=i+1;j<k;j++)c[j]=c[j-1]+1;
+    let n5=0;for(let j=0;j<F;j++)n5+=P.s5[full[j]];
+    for(let j=0;j<k2;j++){const x=cand[c[j]];full[F+j]=x;n5+=P.s5[x]}
+    if(n5<=P.M&&(!P.extra||feasibleExtra(P,full))){const sc=scoreOf(P,full);if(sc>best){best=sc;bt=full.slice()}}
+    let i=k2-1;while(i>=0&&c[i]===m-k2+i)i--;
+    if(i<0)break;c[i]++;for(let j=i+1;j<k2;j++)c[j]=c[j-1]+1;
   }
-  return {score:bt?best:null,team:bt,nodes:count};
+  return {score:bt?best:null,team:bt&&bt.sort(byNum),nodes:count};
 }
-// 2. Greedy: himpunan kandidat C, seleksi = kenaikan skor terbesar, kelayakan = batas jumlah karakter bintang 5 per tim
+// 2. Greedy: himpunan kandidat C, seleksi = kenaikan skor terbesar, kelayakan = batas jumlah karakter bintang 5.
+//    Dengan syarat opsional: kelayakan juga memeriksa "masih bisa dilengkapi" (syarat elemen) dan, pada slot terakhir,
+//    kelayakan penuh (termasuk bonus elemen minimal). Greedy tidak menjamin menemukan tim layak untuk bonus elemen minimal.
 function greedy(P){
-  const S=[],used=new Set();
+  const S=P.fixed.slice(),used=new Set(S);
   while(S.length<P.k){
-    let bx=-1,bg=-Infinity;const cur=S.length?scoreOf(P,S):0;
-    for(let x=0;x<P.n;x++){
+    let bx=-1,bg=-Infinity;const cur=S.length?scoreOf(P,S):0,last=S.length+1===P.k;
+    let n5S=0;for(const i of S)n5S+=P.s5[i];
+    for(const x of P.cand){
       if(used.has(x))continue;
-      let n5=P.s5[x];for(const i of S)n5+=P.s5[i];
-      if(n5>P.M)continue;
+      if(n5S+P.s5[x]>P.M)continue;
+      if(P.extra){
+        const T=S.concat([x]);
+        if(last){if(!feasibleExtra(P,T))continue}
+        else if(P.req.length&&!completable(P,T))continue;
+      }
       const g=scoreOf(P,S.concat([x]))-cur;
       if(g>bg){bg=g;bx=x}
     }
     if(bx<0)return {score:null,team:null,nodes:0};
     S.push(bx);used.add(bx);
   }
-  return {score:scoreOf(P,S),team:S.slice().sort((a,b)=>a-b),nodes:0};
+  return {score:scoreOf(P,S),team:S.slice().sort(byNum),nodes:0};
 }
-// 3. Runut-balik: DFS pada pohon ruang status; fungsi pembatas = batas jumlah karakter bintang 5 per tim
+// 3. Runut-balik: DFS pada pohon ruang status; fungsi pembatas = batas jumlah karakter bintang 5.
+//    Pemangkasan aman tambahan (hanya bila ada syarat elemen): kekurangan wajib elemen > sisa slot, atau sisa kandidat
+//    elemen itu (hitungan sufiks) tidak cukup. Pemeriksaan akhir di daun tetap dilakukan.
 function backtracking(P){
-  let best=-1,bt=null,nodes=0;const S=[];
+  let best=-1,bt=null,nodes=0;const S=P.fixed.slice(),F=S.length,cand=P.cand,m=P.m,k2=P.k2;
+  const suf=P.req.length?suffixCounts(P):null,rt=new Map(P.req.map(([e],t)=>[e,t]));
+  const have=P.req.map(([e])=>P.fixed.filter(i=>P.e[i]===e).length);
+  let n50=0;for(const i of P.fixed)n50+=P.s5[i];
   (function rec(start,n5){
     nodes++;
-    if(S.length===P.k){const sc=scoreOf(P,S);if(sc>best){best=sc;bt=S.slice()}return}
-    const lim=P.n-(P.k-S.length)+1;
-    for(let i=start;i<lim;i++){
-      if(n5+P.s5[i]>P.M)continue;   // simpul mati
-      S.push(i);rec(i+1,n5+P.s5[i]);S.pop();
+    const placed=S.length-F;
+    if(P.req.length&&reqDead(P,have,k2-placed,start,suf))return;
+    if(placed===k2){
+      if(P.extra&&!feasibleExtra(P,S))return;
+      const sc=scoreOf(P,S);if(sc>best){best=sc;bt=S.slice()}return;
     }
-  })(0,0);
-  return {score:bt?best:null,team:bt,nodes};
+    const lim=m-(k2-placed)+1;
+    for(let j=start;j<lim;j++){
+      const i=cand[j];
+      if(n5+P.s5[i]>P.M)continue;   // simpul mati
+      const t=rt.get(P.e[i]);if(t!==undefined)have[t]++;
+      S.push(i);rec(j+1,n5+P.s5[i]);S.pop();
+      if(t!==undefined)have[t]--;
+    }
+  })(0,n50);
+  return {score:bt?best:null,team:bt&&bt.sort(byNum),nodes};
 }
-// 4. Branch & Bound: least cost search, c^(i) = -(taksiran skor tertinggi lewat simpul i)
+// 4. Branch & Bound: least cost search, c^(i) = -(taksiran skor tertinggi lewat simpul i).
+//    Dengan syarat opsional: jumlah IKT awal = jumlah IKT S0, batas bonus elemen tetap floor(k/2) (admissible),
+//    daun tidak layak dibuang, dan simpul yang mustahil memenuhi syarat elemen dibuang.
 class Heap{constructor(){this.a=[]}
   less(x,y){return x.c<y.c||(x.c===y.c&&x.t<y.t)}
   push(x){const a=this.a;a.push(x);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(this.less(a[i],a[p])){[a[i],a[p]]=[a[p],a[i]];i=p}else break}}
   pop(){const a=this.a,top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){let l=2*i+1,r=l+1,m=i;if(l<a.length&&this.less(a[l],a[m]))m=l;if(r<a.length&&this.less(a[r],a[m]))m=r;if(m===i)break;[a[i],a[m]]=[a[m],a[i]];i=m}}return top}
   get size(){return this.a.length}}
 function branchBound(P){
-  const pref=[0];for(const x of P.v)pref.push(pref[pref.length-1]+x);
+  const cand=P.cand,m=P.m,k2=P.k2;
+  const pref=[0];for(const x of P.cv)pref.push(pref[pref.length-1]+x);
   const maxres=Math.floor(P.k/2);
-  const ub=(nxt,ssum,r)=>{const j=Math.min(nxt+r,P.n);return ssum+(pref[j]-pref[nxt])+P.beta*maxres};
+  const ub=(nxt,ssum,r)=>{const j=Math.min(nxt+r,m);return ssum+(pref[j]-pref[nxt])+P.beta*maxres};
+  let s0=0,n50=0;for(const i of P.fixed){s0+=P.v[i];n50+=P.s5[i]}
+  if(k2===0){
+    const ok=P.fixed.reduce((a,i)=>a+P.s5[i],0)<=P.M&&(!P.extra||feasibleExtra(P,P.fixed));
+    return ok?{score:scoreOf(P,P.fixed),team:P.fixed.slice(),nodes:0,generated:1}:{score:null,team:null,nodes:0,generated:1};
+  }
+  const suf=P.req.length?suffixCounts(P):null;
+  const have0=P.req.map(([e])=>P.fixed.filter(i=>P.e[i]===e).length);
   const H=new Heap();let tie=0,expanded=0,generated=1;
-  H.push({c:-ub(0,0,P.k),t:0,nxt:0,sum:0,n5:0,S:[]});
+  H.push({c:-ub(0,s0,k2),t:0,nxt:0,sum:s0,n5:n50,S:[]});
   while(H.size){
     const q=H.pop();
-    if(q.S.length===P.k)return {score:-q.c,team:q.S,nodes:expanded,generated};
+    if(q.S.length===k2)return {score:-q.c,team:P.fixed.concat(q.S).sort(byNum),nodes:expanded,generated};
     expanded++;
-    const r=P.k-q.S.length;
-    for(let i=q.nxt;i<=P.n-r;i++){
+    const r=k2-q.S.length;
+    for(let j=q.nxt;j<=m-r;j++){
+      const i=cand[j];
       if(q.n5+P.s5[i]>P.M)continue;
       const S2=q.S.concat([i]),sum2=q.sum+P.v[i];
-      const u=S2.length===P.k?scoreOf(P,S2):ub(i+1,sum2,P.k-S2.length);
+      let u;
+      if(S2.length===k2){
+        const full=P.fixed.concat(S2);
+        if(P.extra&&!feasibleExtra(P,full))continue;   // daun tidak layak dibuang
+        u=scoreOf(P,full);
+      }else{
+        if(P.req.length){
+          const have=have0.map((h,t)=>h+S2.filter(x=>P.e[x]===P.req[t][0]).length);
+          if(reqDead(P,have,k2-S2.length,j+1,suf))continue;
+        }
+        u=ub(j+1,sum2,k2-S2.length);
+      }
       generated++;tie++;
-      H.push({c:-u,t:tie,nxt:i+1,sum:sum2,n5:q.n5+P.s5[i],S:S2});
+      H.push({c:-u,t:tie,nxt:j+1,sum:sum2,n5:q.n5+P.s5[i],S:S2});
     }
   }
   return {score:null,team:null,nodes:expanded,generated};
@@ -288,6 +417,75 @@ const ELN=e=>e==='None'?'tanpa elemen':e;
 const GOLD='#e8b84a';
 const WAVE=[-52,38,-30,56,-44,30];
 let OUT=[],PROB=null,SEL=0,OPT=null;
+const BANCH=[];   // indeks karakter yang dilarang
+const ELS=ELEMS.slice().sort();
+const optChar=i=>`<option value="${i}">${D[i][0]} (${ELN(D[i][2])}${D[i][1]===5?', bintang 5':''})</option>`;
+function initCons(){
+  const order=D.map((_,i)=>i).sort((a,b)=>D[a][0].localeCompare(D[b][0])),opts=order.map(optChar).join('');
+  ['lk1','lk2','lk3'].forEach(id=>$(id).innerHTML='<option value="">(kosong)</option>'+opts);
+  $('banSel').innerHTML='<option value="">Pilih karakter…</option>'+opts;
+  const eo='<option value="">(kosong)</option>'+ELS.map(e=>`<option value="${e}">${e}</option>`).join('');
+  ['rq1e','rq2e'].forEach(id=>$(id).innerHTML=eo);
+  $('banEl').innerHTML=ELS.map(e=>`<label class="chk"><input type="checkbox" id="be_${e}"><span>${e}</span></label>`).join('');
+  $('banAdd').onclick=()=>{const v=$('banSel').value;if(v!==''&&!BANCH.includes(+v)){BANCH.push(+v);BANCH.sort(byNum);renderBan();updateLabels()}$('banSel').value=''};
+  $('banList').onclick=ev=>{const b=ev.target.closest&&ev.target.closest('button');if(b){const i=BANCH.indexOf(+b.dataset.i);if(i>=0){BANCH.splice(i,1);renderBan();updateLabels()}}};
+  $('creset').onclick=()=>{resetCons();updateLabels()};
+}
+function renderBan(){$('banList').innerHTML=BANCH.map(i=>`<li>${D[i][0]}<button type="button" data-i="${i}" aria-label="Hapus ${D[i][0]} dari daftar larangan">×</button></li>`).join('')}
+function resetCons(){
+  ['rq1e','rq2e','lk1','lk2','lk3'].forEach(id=>$(id).value='');
+  $('rq1n').value=2;$('rq2n').value=2;$('rmin').value=0;$('banSel').value='';
+  BANCH.length=0;renderBan();ELS.forEach(e=>$('be_'+e).checked=false);
+}
+function readCons(){
+  const req=[];
+  [['rq1e','rq1n'],['rq2e','rq2n']].forEach(([ie,inn])=>{const e=$(ie).value;if(e)req.push([e,Number($(inn).value)])});
+  return {req,rmin:+$('rmin').value||0,lock:['lk1','lk2','lk3'].map(id=>$(id).value).filter(v=>v!=='').map(Number),
+    banChars:BANCH.slice(),banElems:ELS.filter(e=>$('be_'+e).checked)};
+}
+const consActive=c=>c.req.length>0||c.rmin>0||c.lock.length>0||c.banChars.length>0||c.banElems.length>0;
+function validateCons(c,M){
+  const er=[],lock=[...new Set(c.lock)],ban=new Set(c.banChars),be=new Set(c.banElems);
+  if(![0,1,2].includes(c.rmin))er.push('Bonus elemen minimal r harus 0, 1, atau 2.');
+  const seen=new Set();
+  c.req.forEach(([e,N])=>{
+    if(seen.has(e))er.push(`Elemen ${e} dipilih dua kali pada syarat wajib elemen. Kedua elemen harus berbeda.`);
+    seen.add(e);
+    if(!Number.isInteger(N)||N<1||N>K)er.push(`Jumlah minimal untuk ${e} harus bilangan bulat 1 sampai ${K}.`);
+  });
+  const totN=c.req.reduce((a,[,N])=>a+(Number.isInteger(N)&&N>0?N:0),0);
+  if(totN>K)er.push(`Total jumlah minimal pada wajib elemen (${totN}) melebihi ukuran tim ${K}.`);
+  if(lock.length<c.lock.length)er.push('Karakter yang dikunci tidak boleh sama.');
+  if(lock.length>K-1)er.push(`Karakter yang dikunci maksimal ${K-1}.`);
+  lock.forEach(i=>{
+    if(ban.has(i))er.push(`${D[i][0]} dikunci sekaligus dilarang.`);
+    else if(be.has(D[i][2]))er.push(`${D[i][0]} dikunci, tetapi elemennya (${D[i][2]}) dilarang.`);
+  });
+  c.req.forEach(([e])=>{if(be.has(e))er.push(`Elemen ${e} diwajibkan sekaligus dilarang.`)});
+  const s5=lock.filter(i=>D[i][1]===5).length;
+  if(s5>M)er.push(`Karakter bintang 5 yang dikunci (${s5}) melebihi batas M = ${M}.`);
+  const slots=K-lock.length;let need=0;
+  c.req.forEach(([e,N])=>{if(Number.isInteger(N)&&N>0)need+=Math.max(0,N-lock.filter(i=>D[i][2]===e).length)});
+  if(need>slots)er.push(`Syarat wajib elemen masih membutuhkan ${need} karakter tambahan, padahal hanya tersisa ${slots} tempat setelah karakter dikunci.`);
+  return er;
+}
+function validateAll(c,M,pool){
+  const er=validateCons(c,M);
+  if(!er.length&&pool.length<K)er.push(`Kumpulan efektif hanya ${pool.length} karakter, kurang dari ukuran tim ${K}. Longgarkan larangan atau naikkan n.`);
+  return er;
+}
+function showConsErrors(er){$('conserr').hidden=!er.length;$('conserr').innerHTML=er.join('<br>')}
+function consSummary(c,P){
+  if(!consActive(c))return null;
+  const p=[];
+  if(c.req.length)p.push('wajib elemen: '+c.req.map(([e,N])=>`minimal ${N} ${e}`).join(', '));
+  if(c.rmin>0)p.push(`bonus elemen minimal R ≥ ${c.rmin}`);
+  if(c.lock.length)p.push('dikunci: '+c.lock.map(i=>D[i][0]).join(', '));
+  if(c.banChars.length||c.banElems.length)p.push('dilarang: '+c.banChars.map(i=>D[i][0]).concat(c.banElems.map(e=>'elemen '+e)).join(', '));
+  let t=`Syarat aktif: ${p.join('; ')}. Kumpulan efektif ${P.n} karakter; pencarian atas ${P.m} kandidat sisa dengan k′ = ${P.k2}. Skor, batas M, dan semua syarat dihitung atas tim penuh, termasuk karakter yang dikunci.`;
+  if(c.rmin>0)t+=' Greedy tidak menjamin menemukan tim yang layak untuk syarat bonus elemen minimal.';
+  return t;
+}
 
 function teamInfo(r,P){
   const members=r.team.map(i=>{const d=D[P.idx[i]];return {name:d[0],star:d[1],el:d[2],ikt:d[3]}});
@@ -332,12 +530,16 @@ function skySVG(r,P,animate){
 }
 let lastNarrow=null;
 addEventListener('resize',()=>{if(lastNarrow!==null&&isNarrow()!==lastNarrow&&OUT.length)showStage(false)});
+function emptyMsg(o){
+  if(o.a.exact||OPT==null)return 'Tidak ada tim yang memenuhi syarat (batas jumlah karakter bintang 5 dan syarat komposisi yang aktif). Naikkan M atau longgarkan syarat.';
+  return 'Greedy tidak menemukan tim yang memenuhi syarat, padahal algoritma eksak menemukannya. Greedy tidak menjamin menemukan tim yang layak.';
+}
 function showStage(animate){
   const o=OUT[SEL];if(!o)return;
   [...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===SEL));
   [...$('tb').children].forEach(tr=>tr.classList.toggle('on',+tr.dataset.i===OUT.indexOf(o)));
   if(!o.r.team){
-    $('sky').innerHTML=`<div class="empty">Tidak ada tim yang memenuhi batas jumlah karakter bintang 5 per tim. Naikkan M atau kecilkan k.</div>`;
+    $('sky').innerHTML=`<div class="empty">${emptyMsg(o)}</div>`;
     $('tally').hidden=true;$('legend').hidden=true;$('gapnote').textContent='';return;
   }
   const T=teamInfo(o.r,PROB);
@@ -352,24 +554,32 @@ function showStage(animate){
   }else $('gapnote').textContent='';
 }
 function updateLabels(){
-  const k=+$('k').value;$('M').max=k;if(+$('M').value>k)$('M').value=k;
-  $('vk').textContent=k;$('vM').textContent=$('M').value;$('vb').textContent=fmt(+$('b').value,2);
+  const k=K;$('M').max=k;if(+$('M').value>k)$('M').value=k;
+  $('vk').textContent=k;$('vM').textContent=$('M').value;$('vb').textContent=fmt(+$('b').value,2);$('vr').textContent=$('rmin').value;
   const n=+$('n').value;$('vn').textContent=n>=D.length?`${n} (lengkap)`:`${n} (acak)`;
-  $('comb').textContent=`Jumlah kombinasi C(${n}, ${k}) = ${thou(comb(n,k))}`;
-  const pool=getPool();$('pc').textContent=pool.length+' karakter';
-  $('pt').innerHTML=pool.map(i=>`<tr><td>${D[i][0]}</td><td>${D[i][1]}</td><td><span class="dot" style="background:${ELC[D[i][2]]}"></span>${ELN(D[i][2])}</td><td>${fmt(D[i][3])}</td></tr>`).join('');
+  const c=readCons(),pool=poolFrom(n,+$('seed').value||0,c),act=consActive(c),lk=new Set(c.lock);
+  const m=pool.length-lk.size,k2=k-lk.size;
+  $('comb').textContent=act?`Jumlah kombinasi yang diperiksa C(${Math.max(m,0)}, ${k2}) = ${thou(comb(Math.max(m,0),k2))}`:`Jumlah kombinasi C(${n}, ${k}) = ${thou(comb(n,k))}`;
+  $('effinfo').textContent=act?`Kumpulan efektif: ${pool.length} karakter, kandidat sisa ${m}, k′ = ${k2}.`:'';
+  showConsErrors(act?validateAll(c,+$('M').value,pool):[]);
+  $('pc').textContent=pool.length+' karakter';
+  $('pt').innerHTML=pool.map(i=>`<tr><td>${D[i][0]}${lk.has(i)?' <span class="hint" style="margin:0">(dikunci)</span>':''}</td><td>${D[i][1]}</td><td><span class="dot" style="background:${ELC[D[i][2]]}"></span>${ELN(D[i][2])}</td><td>${fmt(D[i][3])}</td></tr>`).join('');
 }
-['k','M','b','n','seed'].forEach(id=>$(id).addEventListener('input',updateLabels));
-$('reset').onclick=()=>{$('k').value=4;$('M').value=2;$('b').value=0.1;$('n').value=123;$('seed').value=1;['aBF','aBT','aBB','aG'].forEach(i=>$(i).checked=true);updateLabels()};
+['M','b','n','seed','rq1e','rq1n','rq2e','rq2n','rmin','lk1','lk2','lk3'].forEach(id=>$(id).addEventListener('input',updateLabels));
+document.addEventListener&&document.addEventListener('input',ev=>{if(ev.target&&ev.target.id&&ev.target.id.startsWith('be_'))updateLabels()});
+$('reset').onclick=()=>{$('M').value=2;$('b').value=0.1;$('n').value=123;$('seed').value=1;['aBF','aBT','aBB','aG'].forEach(i=>$(i).checked=true);resetCons();updateLabels()};
 const tick=()=>new Promise(r=>setTimeout(r,25));
 async function runAll(){
-  const btn=$('run');btn.disabled=true;
-  const pool=getPool(),k=+$('k').value,M=+$('M').value,beta=+$('b').value;
-  const P=mkProblem(pool,k,M,beta),C=comb(P.n,k);
+  const btn=$('run');
+  const pool=getPool(),k=K,M=+$('M').value,beta=+$('b').value,cons=readCons();
+  const errs=validateAll(cons,M,pool);
+  if(errs.length){showConsErrors(errs);$('cons').open=true;$('status').textContent='Perbaiki syarat komposisi terlebih dahulu.';return}
+  $('status').textContent='';btn.disabled=true;
+  const P=mkProblem(pool,k,M,beta,cons),C=comb(P.m,P.k2);
   const out=[];
   for(const a of ALGOS){
     if(!$(a.id).checked)continue;
-    if(a.big&&C>LIMIT){out.push({a,skip:`Dilewati: C(${P.n}, ${k}) = ${thou(C)} terlalu besar untuk browser. Kecilkan n atau k, atau matikan algoritma ini.`});continue}
+    if(a.big&&C>LIMIT){out.push({a,skip:`Dilewati: C(${P.m}, ${P.k2}) = ${thou(C)} terlalu besar untuk browser. Kecilkan n atau k, atau matikan algoritma ini.`});continue}
     $('status').textContent=`Menjalankan ${a.name}…`;await tick();
     const t0=performance.now();const r=a.f(P);const t=performance.now()-t0;
     out.push({a,r,t});
@@ -386,9 +596,10 @@ async function runAll(){
     const gap=(OPT!=null&&sc!=null)?(OPT-sc)/OPT*100:null;
     const tt=o.t>=1000?fmt(o.t/1000,2)+' s':fmt(o.t,o.t<10?2:1)+' ms';
     const w=r.nodes?Math.max(2,Math.log10(r.nodes+1)/Math.log10(maxN+1)*100):0;
-    html+=`<tr data-i="${i}"><td>${o.a.name}${o.a.exact?'':' <span class="hint" style="margin:0">(tidak selalu optimal)</span>'}</td><td>${sc==null?'–':fmt(sc)}</td><td class="cell-n">${r.nodes?thou(r.nodes)+`<span class="bar"><i style="width:${w.toFixed(1)}%"></i></span>`:'–'}</td><td>${tt}</td><td class="${gap!=null&&gap<1e-9?'good':''}">${gap==null?'–':(gap<1e-9?'0% (optimal)':fmt(gap,2)+'%')}</td></tr>`;
+    html+=`<tr data-i="${i}"><td>${o.a.name}${o.a.exact?'':' <span class="hint" style="margin:0">(tidak selalu optimal'+(P.rmin>0?', tidak menjamin tim layak':'')+')</span>'}</td><td>${sc==null?'–':fmt(sc)}</td><td class="cell-n">${r.nodes?thou(r.nodes)+`<span class="bar"><i style="width:${w.toFixed(1)}%"></i></span>`:'–'}</td><td>${tt}</td><td class="${gap!=null&&gap<1e-9?'good':''}">${gap==null?'–':(gap<1e-9?'0% (optimal)':fmt(gap,2)+'%')}</td></tr>`;
   });
   $('tb').innerHTML=html;
+  {const cs=consSummary(cons,P);$('consum').hidden=!cs;$('consum').textContent=cs||''}
   const tabs=$('tabs');tabs.innerHTML='';
   out.forEach((o,i)=>{
     if(o.skip)return;
@@ -409,6 +620,7 @@ async function runAll(){
   window.__last=out.map(o=>o.skip?{name:o.a.name,skip:true}:{name:o.a.name,score:o.r.score,nodes:o.r.nodes,team:o.r.team&&o.r.team.map(i=>D[PROB.idx[i]][0])});
 }
 $('run').onclick=runAll;
+initCons();
 updateLabels();
 $('sky').innerHTML='<div class="empty">Memuat contoh hasil…</div>';
 runAll();
